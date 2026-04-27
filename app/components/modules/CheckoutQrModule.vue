@@ -1,352 +1,353 @@
 <script setup lang="ts">
-// QR code pattern — programmatic 21×21 grid
-const QR_SIZE = 21
-const MODULE_PX = 9
-const MARGIN = 14
-const SVG_SIZE = QR_SIZE * MODULE_PX + MARGIN * 2
+/* ── Programmatic QR Code (21×21 grid) ─── */
+const QR   = 21
+const MOD  = 9      // px per module
+const MAR  = 14     // margin
+const SIZE = QR * MOD + MAR * 2
 
-// Build finder pattern (7×7) at (startRow, startCol)
-function applyFinder(grid: number[][], sr: number, sc: number) {
+function applyFinder(g: number[][], sr: number, sc: number) {
   for (let r = 0; r < 7; r++) {
     for (let c = 0; c < 7; c++) {
-      if (r === 0 || r === 6 || c === 0 || c === 6) grid[sr + r][sc + c] = 1
-      else if (r >= 2 && r <= 4 && c >= 2 && c <= 4) grid[sr + r][sc + c] = 1
-      else grid[sr + r][sc + c] = 0
+      g[sr+r][sc+c] = (r===0||r===6||c===0||c===6) ? 1
+        : (r>=2&&r<=4&&c>=2&&c<=4) ? 1 : 0
     }
   }
 }
 
 const qrGrid = computed(() => {
-  const grid: number[][] = Array.from({ length: QR_SIZE }, () => Array(QR_SIZE).fill(0))
-
-  // Finder patterns
-  applyFinder(grid, 0, 0)      // top-left
-  applyFinder(grid, 0, 14)     // top-right
-  applyFinder(grid, 14, 0)     // bottom-left
-
-  // Separators (already 0)
-
-  // Timing patterns (row 6 and col 6, cols/rows 8–12)
-  for (let i = 8; i <= 12; i++) {
-    grid[6][i] = i % 2 === 0 ? 1 : 0
-    grid[i][6] = i % 2 === 0 ? 1 : 0
+  const g: number[][] = Array.from({length:QR}, () => Array(QR).fill(0))
+  applyFinder(g, 0, 0); applyFinder(g, 0, 14); applyFinder(g, 14, 0)
+  for (let i = 8; i <= 12; i++) { g[6][i] = i%2===0 ? 1:0; g[i][6] = i%2===0 ? 1:0 }
+  for (let r=15;r<=19;r++) for (let c=15;c<=19;c++) {
+    g[r][c] = (r===15||r===19||c===15||c===19) ? 1 : (r===17&&c===17) ? 1 : 0
   }
-
-  // Alignment pattern (version 1 has none, let's add one at 16,16)
-  for (let r = 15; r <= 19; r++) {
-    for (let c = 15; c <= 19; c++) {
-      if (r === 15 || r === 19 || c === 15 || c === 19) grid[r][c] = 1
-      else if (r === 17 && c === 17) grid[r][c] = 1
-      else grid[r][c] = 0
-    }
+  for (let r=0;r<QR;r++) for (let c=0;c<QR;c++) {
+    if (r<9&&c<9||r<9&&c>12||r>12&&c<9) continue
+    if (r===6||c===6) continue
+    if (r>=15&&c>=15) continue
+    g[r][c] = ((r*31+c*17+r*c)%5) < 2 ? 1 : 0
   }
-
-  // Data area — pseudo-random fill
-  for (let r = 0; r < QR_SIZE; r++) {
-    for (let c = 0; c < QR_SIZE; c++) {
-      // Skip reserved areas
-      if (r < 9 && c < 9) continue          // top-left finder + format
-      if (r < 9 && c > 12) continue         // top-right finder + format
-      if (r > 12 && c < 9) continue         // bottom-left finder + format
-      if (r === 6 || c === 6) continue       // timing
-      if (r >= 15 && c >= 15) continue       // alignment
-      // Pseudo-random using a simple hash
-      const v = (r * 31 + c * 17 + r * c) % 5
-      grid[r][c] = v < 2 ? 1 : 0
-    }
-  }
-
-  return grid
+  return g
 })
 
-function moduleX(c: number) { return MARGIN + c * MODULE_PX }
-function moduleY(r: number) { return MARGIN + r * MODULE_PX }
+const mx = (c: number) => MAR + c * MOD
+const my = (r: number) => MAR + r * MOD
 
-// Billing data
-const billingItems = [
-  { category: 'Room Charges', items: [
-    { name: 'Deluxe Room (2 nights)', amount: 8400 },
+/* ── Billing ─────────────────────────── */
+const groups = [
+  { cat:'Room Charges', items:[
+    { name:'Deluxe Ocean Suite (2 nights)', amt:16800 },
   ]},
-  { category: 'Dining', items: [
-    { name: 'Gourmet Burger', amount: 520 },
-    { name: 'Pasta Carbonara', amount: 390 },
-    { name: 'Mango Smoothie × 2', amount: 360 },
+  { cat:'Dining', items:[
+    { name:'Wagyu Gourmet Burger', amt:1200 },
+    { name:'Pasta Carbonara',       amt:880 },
+    { name:'Signature Mango Bloom × 2', amt:760 },
   ]},
-  { category: 'Services', items: [
-    { name: 'Spa Session', amount: 1800 },
-    { name: 'Yoga Class', amount: 650 },
+  { cat:'Spa & Services', items:[
+    { name:'Royal Spa Treatment',   amt:3800 },
+    { name:'Sunrise Yoga',          amt:1200 },
   ]},
 ]
 
-const subtotal = computed(() =>
-  billingItems.flatMap(g => g.items).reduce((s, i) => s + i.amount, 0)
-)
-const tax = computed(() => Math.round(subtotal.value * 0.07))
-const total = computed(() => subtotal.value + tax.value)
+const subtotal = computed(() => groups.flatMap(g => g.items).reduce((s,i)=>s+i.amt, 0))
+const vat      = computed(() => Math.round(subtotal.value * 0.07))
+const total    = computed(() => subtotal.value + vat.value)
 
-const checkoutRequested = ref(false)
+const requested = ref(false)
 
-function requestCheckout() {
-  checkoutRequested.value = true
-}
-
-function printQr() {
-  window.print()
-}
+function requestCheckout() { requested.value = true }
+function printQr()         { window.print() }
 </script>
 
 <template>
   <section class="module-section">
     <div class="section-header">
-      <h2 class="section-title">Checkout & QR Access</h2>
-      <p class="section-subtitle">Review charges, request checkout, or scan to access all services</p>
+      <h2 class="section-title gold-text">Checkout &amp; Access QR</h2>
+      <p class="section-subtitle">Review your folio, settle payment, or print your access code</p>
     </div>
 
-    <!-- Checkout request banner -->
-    <div v-if="checkoutRequested" class="checkout-banner">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="20 6 9 17 4 12" />
+    <div v-if="requested" class="toast">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
       </svg>
-      Checkout request received! Front desk will prepare your folio shortly.
+      Checkout request received. Your personal concierge will be with you shortly.
     </div>
 
     <div class="checkout-layout">
-      <!-- Billing Summary -->
-      <div class="billing-panel">
-        <div class="billing-card card">
-          <div class="billing-card-header">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--c-primary)" stroke-width="2" stroke-linecap="round">
+
+      <!-- ── Folio ── -->
+      <div class="folio-card card-gold">
+        <div class="folio-hd">
+          <div class="folio-hd-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
               <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
               <line x1="1" y1="10" x2="23" y2="10"/>
             </svg>
-            <span>Billing Summary — Room 301</span>
+            <span>Guest Folio — Suite 301</span>
           </div>
+          <span class="badge badge-gold">PREVIEW</span>
+        </div>
 
-          <div class="billing-body">
-            <div v-for="group in billingItems" :key="group.category" class="billing-group">
-              <div class="group-label">{{ group.category }}</div>
-              <div v-for="item in group.items" :key="item.name" class="billing-row">
-                <span>{{ item.name }}</span>
-                <span>฿{{ item.amount.toLocaleString() }}</span>
-              </div>
-            </div>
-
-            <div class="billing-divider" />
-
-            <div class="billing-row sub-row">
-              <span>Subtotal</span>
-              <span>฿{{ subtotal.toLocaleString() }}</span>
-            </div>
-            <div class="billing-row sub-row">
-              <span>VAT (7%)</span>
-              <span>฿{{ tax.toLocaleString() }}</span>
-            </div>
-
-            <div class="billing-divider" />
-
-            <div class="billing-row total-row">
-              <span>Total Due</span>
-              <span class="total-amount">฿{{ total.toLocaleString() }}</span>
+        <div class="folio-body">
+          <div v-for="group in groups" :key="group.cat" class="folio-group">
+            <div class="group-cat">{{ group.cat }}</div>
+            <div v-for="item in group.items" :key="item.name" class="folio-row">
+              <span class="folio-name">{{ item.name }}</span>
+              <span class="folio-amt">฿{{ item.amt.toLocaleString() }}</span>
             </div>
           </div>
 
-          <!-- Checkout Actions -->
-          <div class="billing-actions">
-            <button
-              class="btn btn-primary btn-block btn-lg"
-              :disabled="checkoutRequested"
-              @click="requestCheckout"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                <polyline points="16 17 21 12 16 7"/>
-                <line x1="21" y1="12" x2="9" y2="12"/>
-              </svg>
-              {{ checkoutRequested ? 'Checkout Requested' : 'Request Checkout' }}
-            </button>
-            <button class="btn btn-ghost btn-block">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>
-              </svg>
-              Pay Online
-            </button>
+          <div class="gold-divider" />
+          <div class="folio-row sub-row"><span>Subtotal</span><span>฿{{ subtotal.toLocaleString() }}</span></div>
+          <div class="folio-row sub-row"><span>VAT (7%)</span><span>฿{{ vat.toLocaleString() }}</span></div>
+          <div class="gold-divider" />
+          <div class="folio-row total-row">
+            <span>Total Due</span>
+            <span class="total-figure gold-text">฿{{ total.toLocaleString() }}</span>
           </div>
         </div>
-      </div>
 
-      <!-- QR Code Panel -->
-      <div class="qr-panel">
-        <div class="qr-card card">
-          <div class="qr-label-top">SCAN TO ACCESS ALL SERVICES</div>
-          <p class="qr-sub">Point your camera at the QR code to instantly access all hotel services</p>
-
-          <!-- QR SVG -->
-          <div class="qr-wrapper">
-            <svg
-              :width="SVG_SIZE"
-              :height="SVG_SIZE"
-              :viewBox="`0 0 ${SVG_SIZE} ${SVG_SIZE}`"
-              xmlns="http://www.w3.org/2000/svg"
-              class="qr-svg"
-            >
-              <rect width="100%" height="100%" fill="white" />
-              <rect
-                x="4" y="4"
-                :width="SVG_SIZE - 8" :height="SVG_SIZE - 8"
-                fill="none" stroke="#E2E8F0" stroke-width="1.5" rx="4"
-              />
-              <template v-for="(row, r) in qrGrid" :key="r">
-                <rect
-                  v-for="(cell, c) in row"
-                  v-if="cell === 1"
-                  :key="c"
-                  :x="moduleX(c)"
-                  :y="moduleY(r)"
-                  :width="MODULE_PX - 1"
-                  :height="MODULE_PX - 1"
-                  rx="1"
-                  fill="#1E293B"
-                />
-              </template>
+        <div class="folio-actions">
+          <button
+            class="btn btn-gold btn-block btn-lg"
+            :disabled="requested"
+            @click="requestCheckout"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
             </svg>
-          </div>
-
-          <div class="qr-info">
-            <div class="qr-info-row">
-              <span class="qr-info-label">Space ID</span>
-              <code class="qr-info-val">RM-301-2026-04</code>
-            </div>
-            <div class="qr-info-row">
-              <span class="qr-info-label">Tenant</span>
-              <code class="qr-info-val">MH-RESORT-001</code>
-            </div>
-            <div class="qr-info-row">
-              <span class="qr-info-label">Valid Until</span>
-              <code class="qr-info-val">Apr 30, 2026</code>
-            </div>
-          </div>
-
-          <button class="btn btn-primary btn-block" @click="printQr">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 6 2 18 2 18 9"/>
-              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
-              <rect x="6" y="14" width="12" height="8"/>
+            {{ requested ? 'Checkout Requested' : 'Request Checkout' }}
+          </button>
+          <button class="btn btn-outline-gold btn-block">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+              <line x1="1" y1="10" x2="23" y2="10"/>
             </svg>
-            PRINT QR CODE
+            Pay Online
           </button>
         </div>
       </div>
+
+      <!-- ── QR Panel ── -->
+      <div class="qr-panel">
+        <!-- Gold frame card -->
+        <div class="qr-frame card-gold">
+          <!-- Frame corner decorations -->
+          <span class="corner c-tl" aria-hidden="true" />
+          <span class="corner c-tr" aria-hidden="true" />
+          <span class="corner c-bl" aria-hidden="true" />
+          <span class="corner c-br" aria-hidden="true" />
+
+          <div class="qr-inner">
+            <div class="qr-eyebrow">
+              <span class="ey-line" /><span class="ey-text">ACCESS QR</span><span class="ey-line" />
+            </div>
+
+            <div class="qr-code-wrap">
+              <!-- Polished marble texture behind QR -->
+              <div class="qr-marble" aria-hidden="true" />
+              <svg
+                :width="SIZE" :height="SIZE"
+                :viewBox="`0 0 ${SIZE} ${SIZE}`"
+                xmlns="http://www.w3.org/2000/svg"
+                class="qr-svg"
+              >
+                <!-- White background -->
+                <rect width="100%" height="100%" fill="#F5F1E8" rx="4"/>
+                <!-- Finder pattern corner accent -->
+                <rect x="2" y="2" :width="SIZE-4" :height="SIZE-4" rx="4" fill="none" stroke="rgba(201,168,76,0.3)" stroke-width="1"/>
+                <!-- Modules -->
+                <template v-for="(row, r) in qrGrid" :key="r">
+                  <rect
+                    v-for="(cell, c) in row"
+                    v-if="cell === 1"
+                    :key="c"
+                    :x="mx(c)" :y="my(r)"
+                    :width="MOD-1" :height="MOD-1"
+                    rx="1"
+                    fill="#0D0D12"
+                  />
+                </template>
+              </svg>
+            </div>
+
+            <p class="qr-tagline">SCAN TO ACCESS ALL SERVICES</p>
+
+            <div class="qr-meta">
+              <div class="qr-meta-row"><span>Space ID</span><code>RM-301-APR-2026</code></div>
+              <div class="qr-meta-row"><span>Tenant</span><code>SPACE-RESORT-001</code></div>
+              <div class="qr-meta-row"><span>Valid Until</span><code>Apr 30, 2026 · 12:00</code></div>
+            </div>
+
+            <div class="gold-divider" />
+
+            <button class="btn btn-gold btn-block" style="font-size:12px;letter-spacing:0.14em;" @click="printQr">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"/>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                <rect x="6" y="14" width="12" height="8"/>
+              </svg>
+              PRINT DYNAMIC ACCESS QR
+            </button>
+          </div>
+        </div>
+      </div>
+
     </div>
   </section>
 </template>
 
 <style scoped>
-.checkout-banner {
+.toast {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  background: var(--c-success-light);
-  color: var(--c-success-text);
-  border: 1px solid var(--c-success);
+  background: rgba(201,168,76,0.08);
+  border: 1px solid var(--border-gold-bright);
+  color: var(--gold-light);
   border-radius: var(--r-md);
   padding: var(--sp-3) var(--sp-4);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 13px;
   margin-bottom: var(--sp-5);
 }
 
 .checkout-layout {
   display: grid;
-  grid-template-columns: 1fr 380px;
+  grid-template-columns: 1fr 400px;
   gap: var(--sp-6);
   align-items: start;
 }
 
-/* Billing */
-.billing-card-header {
+/* ── Folio Card ── */
+.folio-card { background: var(--surface-2); }
+
+.folio-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.folio-hd-left {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  padding: var(--sp-4) var(--sp-5);
-  border-bottom: 1px solid var(--c-border);
+  font-family: var(--font-serif);
   font-size: 14px;
-  font-weight: 700;
-  color: var(--c-text);
+  font-weight: 600;
+  color: var(--text-2);
 }
 
-.billing-body {
+.folio-hd-left svg { color: var(--gold); }
+
+.folio-body {
   padding: var(--sp-5);
 }
 
-.billing-group {
-  margin-bottom: var(--sp-4);
+.folio-group {
+  margin-bottom: var(--sp-5);
 }
 
-.group-label {
-  font-size: 11px;
+.group-cat {
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--c-text-3);
+  color: var(--gold-deep);
   margin-bottom: var(--sp-2);
   padding-bottom: var(--sp-1);
-  border-bottom: 1px solid var(--c-border-light);
+  border-bottom: 1px solid rgba(201,168,76,0.12);
 }
 
-.billing-row {
+.folio-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 0;
+  padding: 7px 0;
   font-size: 14px;
-  color: var(--c-text-2);
+  color: var(--text-2);
 }
 
-.billing-row span:last-child {
+.folio-name { flex: 1; padding-right: var(--sp-4); }
+
+.folio-amt {
+  font-family: var(--font-serif);
   font-weight: 600;
-  color: var(--c-text);
+  color: var(--text);
+  white-space: nowrap;
 }
 
-.billing-divider {
-  height: 1px;
-  background: var(--c-border);
-  margin: var(--sp-3) 0;
-}
-
-.sub-row {
-  font-size: 13px;
-  color: var(--c-text-3);
-}
-
-.sub-row span:last-child {
-  color: var(--c-text-2) !important;
-  font-weight: 500 !important;
-}
+.sub-row { font-size: 13px; color: var(--text-3); }
+.sub-row span:last-child { color: var(--text-2) !important; font-weight: 500; }
 
 .total-row {
-  font-size: 17px !important;
-  font-weight: 700 !important;
-  padding-top: var(--sp-2);
+  padding-top: var(--sp-3);
 }
 
-.total-amount {
-  font-size: 22px !important;
+.total-row span:first-child {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.total-figure {
+  font-family: var(--font-serif);
+  font-size: 26px !important;
   font-weight: 800 !important;
-  color: var(--c-primary) !important;
 }
 
-.billing-actions {
+.folio-actions {
   padding: var(--sp-4) var(--sp-5) var(--sp-5);
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
-  border-top: 1px solid var(--c-border-light);
+  border-top: 1px solid var(--border-gold);
 }
 
-.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; animation: none; }
 
-/* QR Panel */
-.qr-card {
+/* ── QR Panel ── */
+.qr-frame {
+  position: relative;
+  background: var(--surface-2);
+  padding: 0;
+}
+
+/* Gold corner brackets */
+.corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  z-index: 3;
+}
+
+.corner::before, .corner::after {
+  content: '';
+  position: absolute;
+  background: var(--gold);
+  border-radius: 1px;
+}
+
+.c-tl { top: -1px; left: -1px; }
+.c-tl::before { width: 100%; height: 2px; top: 0; left: 0; }
+.c-tl::after  { width: 2px; height: 100%; top: 0; left: 0; }
+
+.c-tr { top: -1px; right: -1px; }
+.c-tr::before { width: 100%; height: 2px; top: 0; right: 0; }
+.c-tr::after  { width: 2px; height: 100%; top: 0; right: 0; }
+
+.c-bl { bottom: -1px; left: -1px; }
+.c-bl::before { width: 100%; height: 2px; bottom: 0; left: 0; }
+.c-bl::after  { width: 2px; height: 100%; bottom: 0; left: 0; }
+
+.c-br { bottom: -1px; right: -1px; }
+.c-br::before { width: 100%; height: 2px; bottom: 0; right: 0; }
+.c-br::after  { width: 2px; height: 100%; bottom: 0; right: 0; }
+
+.qr-inner {
   padding: var(--sp-6);
   display: flex;
   flex-direction: column;
@@ -355,38 +356,72 @@ function printQr() {
   text-align: center;
 }
 
-.qr-label-top {
-  font-size: 13px;
+/* Eyebrow */
+.qr-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+}
+
+.ey-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-gold-bright));
+}
+
+.ey-line:last-child {
+  background: linear-gradient(90deg, var(--border-gold-bright), transparent);
+}
+
+.ey-text {
+  font-size: 9px;
   font-weight: 800;
-  letter-spacing: 0.1em;
-  color: var(--c-primary-text);
-  background: var(--c-primary-light);
-  padding: 6px 18px;
-  border-radius: var(--r-full);
+  letter-spacing: 0.24em;
+  color: var(--gold-deep);
+  white-space: nowrap;
 }
 
-.qr-sub {
-  font-size: 13px;
-  color: var(--c-text-3);
-  line-height: 1.5;
-  max-width: 280px;
-}
-
-.qr-wrapper {
-  padding: var(--sp-4);
-  background: white;
+/* QR code wrapper */
+.qr-code-wrap {
+  position: relative;
   border-radius: var(--r-lg);
-  box-shadow: var(--sh-md);
-  border: 1px solid var(--c-border);
+  overflow: hidden;
+  box-shadow: 0 0 0 6px rgba(201,168,76,0.1), 0 0 0 7px rgba(201,168,76,0.25), var(--sh-card);
+}
+
+/* Marble texture underneath QR */
+.qr-marble {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 50% 30% at 30% 40%, rgba(201,168,76,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 50% at 70% 70%, rgba(201,168,76,0.03) 0%, transparent 55%);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .qr-svg {
   display: block;
+  border-radius: var(--r-lg);
+  position: relative;
+  z-index: 2;
 }
 
-.qr-info {
+.qr-tagline {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+
+/* QR meta info */
+.qr-meta {
   width: 100%;
-  background: var(--c-surface-2);
+  background: var(--surface-3);
+  border: 1px solid var(--border-gold);
   border-radius: var(--r-md);
   padding: var(--sp-3) var(--sp-4);
   display: flex;
@@ -394,32 +429,32 @@ function printQr() {
   gap: var(--sp-2);
 }
 
-.qr-info-row {
+.qr-meta-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.qr-info-label {
-  font-size: 12px;
-  color: var(--c-text-3);
-  font-weight: 500;
+.qr-meta-row span {
+  font-size: 11px;
+  color: var(--text-3);
+  letter-spacing: 0.04em;
 }
 
-.qr-info-val {
-  font-size: 12px;
-  color: var(--c-text);
-  font-weight: 600;
+.qr-meta-row code {
+  font-size: 11px;
+  color: var(--gold-light);
   font-family: 'SF Mono', 'Fira Code', monospace;
-  background: white;
+  background: rgba(201,168,76,0.08);
   padding: 2px 8px;
   border-radius: var(--r-sm);
-  border: 1px solid var(--c-border);
+  border: 1px solid rgba(201,168,76,0.15);
+  letter-spacing: 0.02em;
 }
 
 /* Responsive */
-@media (max-width: 1024px) {
+@media (max-width: 1100px) {
   .checkout-layout { grid-template-columns: 1fr; }
-  .qr-card { max-width: 400px; margin: 0 auto; }
+  .qr-frame { max-width: 420px; margin: 0 auto; }
 }
 </style>

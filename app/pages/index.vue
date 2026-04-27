@@ -2,7 +2,7 @@
 definePageMeta({ layout: 'default' })
 
 useSeoMeta({
-  title: 'Service Space — Room 301',
+  title: 'SPACE Luxury Resort',
   description: 'Universal Space Service Platform',
 })
 
@@ -10,31 +10,33 @@ const activeModule = ref('home')
 </script>
 
 <template>
-  <div class="page-shell">
+  <div class="shell">
     <TheNavbar v-model:activeModule="activeModule" />
-
-    <main class="page-main" :style="{ paddingBottom: '80px' }">
-      <HomeModule
-        v-if="activeModule === 'home'"
-        @navigate="activeModule = $event"
-      />
+    <main class="main">
+      <HomeModule        v-if="activeModule === 'home'"        @navigate="activeModule = $event" />
       <OrderDiningModule v-else-if="activeModule === 'ordering'" />
       <ReportIssueModule v-else-if="activeModule === 'maintenance'" />
-      <ServicesModule v-else-if="activeModule === 'services'" />
-      <CheckoutQrModule v-else-if="activeModule === 'checkout'" />
+      <ServicesModule    v-else-if="activeModule === 'services'" />
+      <CheckoutQrModule  v-else-if="activeModule === 'checkout'" />
     </main>
   </div>
 </template>
 
 <style scoped>
-.page-shell {
+.shell {
   min-height: 100vh;
+  background: var(--bg);
   display: flex;
   flex-direction: column;
-  background: var(--c-bg);
 }
 
-.page-main {
+.main {
   flex: 1;
+  /* Reserve space for bottom nav on mobile */
+  padding-bottom: 80px;
+}
+
+@media (min-width: 769px) {
+  .main { padding-bottom: 0; }
 }
 </style>

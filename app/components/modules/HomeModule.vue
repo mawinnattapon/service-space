@@ -1,166 +1,217 @@
 <script setup lang="ts">
-const emit = defineEmits<{
-  (e: 'navigate', module: string): void
-}>()
+const emit = defineEmits<{ (e: 'navigate', module: string): void }>()
 
 const quickActions = [
-  { id: 'ordering', label: 'Order Dining', icon: 'dining', color: '#0EA5E9', bg: '#E0F2FE' },
-  { id: 'maintenance', label: 'Report Issue', icon: 'wrench', color: '#F59E0B', bg: '#FEF3C7' },
-  { id: 'services', label: 'Book Services', icon: 'star', color: '#10B981', bg: '#D1FAE5' },
-  { id: 'checkout', label: 'Checkout', icon: 'cart', color: '#8B5CF6', bg: '#EDE9FE' },
+  { id: 'ordering',    label: 'Order Dining',  sub: 'In-room cuisine',  icon: 'dining' },
+  { id: 'maintenance', label: 'Report Issue',   sub: 'Facility support', icon: 'wrench' },
+  { id: 'services',    label: 'Book Services',  sub: 'Spa & activities', icon: 'star' },
+  { id: 'checkout',    label: 'Checkout',       sub: 'Billing & access', icon: 'cart' },
 ]
 
 const stats = [
-  { label: 'Active Orders', value: '2', badge: 'In Progress', badgeClass: 'badge-warning' },
-  { label: 'Open Tickets', value: '1', badge: 'Open', badgeClass: 'badge-danger' },
-  { label: 'Bookings', value: '3', badge: 'Confirmed', badgeClass: 'badge-success' },
+  { label: 'Active Orders',  value: '2', badge: 'In Progress', cls: 'badge-warning' },
+  { label: 'Open Tickets',   value: '1', badge: 'Open',        cls: 'badge-danger' },
+  { label: 'Bookings',       value: '3', badge: 'Confirmed',   cls: 'badge-success' },
 ]
 
-const recentActivity = [
-  { time: '10:32 AM', text: 'Gourmet Burger order confirmed', type: 'success' },
-  { time: '09:15 AM', text: 'AC issue ticket submitted', type: 'warning' },
-  { time: 'Yesterday', text: 'Spa Session booked for tomorrow 2PM', type: 'info' },
+const activity = [
+  { time: '10:32 AM',  text: 'Gourmet Burger order confirmed',     dot: 'gold' },
+  { time: '09:15 AM',  text: 'AC maintenance ticket submitted',     dot: 'danger' },
+  { time: 'Yesterday', text: 'Spa Session booked for 2:00 PM',      dot: 'success' },
 ]
 </script>
 
 <template>
   <section class="module-section">
-    <!-- Welcome Hero -->
-    <div class="hero-card">
+
+    <!-- ── Hero ── -->
+    <div class="hero">
+      <!-- Marble texture overlay -->
+      <div class="hero-marble" aria-hidden="true" />
+      <!-- Decorative rings -->
+      <div class="hero-rings" aria-hidden="true">
+        <div class="ring r1" /><div class="ring r2" /><div class="ring r3" />
+      </div>
+
       <div class="hero-content">
-        <div class="hero-badge badge badge-primary">Room 301</div>
-        <h1 class="hero-title">Welcome back, <span class="accent">Guest</span></h1>
-        <p class="hero-sub">Your stay: Apr 28 – Apr 30, 2026 &nbsp;·&nbsp; 2 Nights</p>
+        <div class="hero-eyebrow">
+          <span class="eyebrow-line" /><span>SUITE 301 · DELUXE OCEAN VIEW</span><span class="eyebrow-line" />
+        </div>
+        <h1 class="hero-title">
+          Welcome back,<br>
+          <span class="gold-text">Distinguished Guest</span>
+        </h1>
+        <p class="hero-meta">Apr 28 – Apr 30, 2026 &ensp;·&ensp; 2 Nights Remaining</p>
         <div class="hero-actions">
-          <button class="btn btn-primary btn-lg" @click="emit('navigate', 'services')">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-              <line x1="16" y1="2" x2="16" y2="6" />
-              <line x1="8" y1="2" x2="8" y2="6" />
-              <line x1="3" y1="10" x2="21" y2="10" />
+          <button class="btn btn-gold btn-lg" @click="emit('navigate', 'services')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
             </svg>
-            RESERVE NOW
+            Reserve Now
           </button>
-          <button class="btn btn-ghost btn-lg" @click="emit('navigate', 'ordering')">
+          <button class="btn btn-outline-gold btn-lg" @click="emit('navigate', 'ordering')">
             Order Dining
           </button>
         </div>
       </div>
-      <div class="hero-visual" aria-hidden="true">
-        <div class="hero-circle c1" />
-        <div class="hero-circle c2" />
-        <div class="hero-circle c3" />
-      </div>
     </div>
 
-    <!-- Quick Actions -->
-    <div class="section-header" style="margin-top: 32px">
-      <h2 class="section-title">Quick Actions</h2>
+    <!-- ── Quick Actions ── -->
+    <div class="qa-header">
+      <span class="qa-line" /><span class="qa-title">SERVICES</span><span class="qa-line" />
     </div>
-    <div class="quick-grid">
+    <div class="qa-grid">
       <button
         v-for="action in quickActions"
         :key="action.id"
-        class="quick-card"
+        class="qa-card card-gold"
         @click="emit('navigate', action.id)"
       >
-        <span class="quick-icon" :style="{ background: action.bg, color: action.color }">
-          <svg v-if="action.icon === 'dining'" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <path d="M18 8h1a4 4 0 0 1 0 8h-1" /><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z" />
-            <line x1="6" y1="1" x2="6" y2="4" /><line x1="10" y1="1" x2="10" y2="4" /><line x1="14" y1="1" x2="14" y2="4" />
+        <span class="qa-icon">
+          <svg v-if="action.icon === 'dining'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+            <line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>
           </svg>
-          <svg v-else-if="action.icon === 'wrench'" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+          <svg v-else-if="action.icon === 'wrench'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
           </svg>
-          <svg v-else-if="action.icon === 'star'" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          <svg v-else-if="action.icon === 'star'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
           </svg>
-          <svg v-else-if="action.icon === 'cart'" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" />
-            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+          <svg v-else-if="action.icon === 'cart'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
           </svg>
         </span>
-        <span class="quick-label">{{ action.label }}</span>
-        <svg class="quick-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-          <path d="M9 18l6-6-6-6" />
-        </svg>
+        <span class="qa-info">
+          <span class="qa-label">{{ action.label }}</span>
+          <span class="qa-sub">{{ action.sub }}</span>
+        </span>
+        <svg class="qa-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
       </button>
     </div>
 
-    <!-- Stats + Activity -->
+    <!-- ── Lower ── -->
     <div class="lower-grid">
       <!-- Stats -->
-      <div>
-        <h2 class="section-title" style="margin-bottom: 16px">Current Status</h2>
+      <div class="stats-col">
+        <h3 class="col-title gold-text">Current Status</h3>
         <div class="stats-list">
-          <div v-for="stat in stats" :key="stat.label" class="stat-item card">
-            <div class="stat-left">
-              <div class="stat-value">{{ stat.value }}</div>
-              <div class="stat-label">{{ stat.label }}</div>
+          <div v-for="s in stats" :key="s.label" class="stat-card card">
+            <div>
+              <div class="stat-val">{{ s.value }}</div>
+              <div class="stat-label">{{ s.label }}</div>
             </div>
-            <span class="badge" :class="stat.badgeClass">{{ stat.badge }}</span>
+            <span class="badge" :class="s.cls">{{ s.badge }}</span>
           </div>
         </div>
       </div>
 
-      <!-- Recent Activity -->
-      <div>
-        <h2 class="section-title" style="margin-bottom: 16px">Recent Activity</h2>
-        <div class="activity-list card">
-          <div v-for="(item, i) in recentActivity" :key="i" class="activity-item">
-            <span class="activity-dot" :class="item.type" />
-            <div class="activity-body">
-              <p class="activity-text">{{ item.text }}</p>
-              <span class="activity-time">{{ item.time }}</span>
+      <!-- Activity -->
+      <div class="activity-col">
+        <h3 class="col-title gold-text">Recent Activity</h3>
+        <div class="activity-card card">
+          <div v-for="(a, i) in activity" :key="i" class="act-row">
+            <span class="act-dot" :class="a.dot" />
+            <div class="act-body">
+              <p class="act-text">{{ a.text }}</p>
+              <span class="act-time">{{ a.time }}</span>
             </div>
           </div>
         </div>
       </div>
     </div>
+
   </section>
 </template>
 
 <style scoped>
-/* Hero */
-.hero-card {
+/* ── Hero ── */
+.hero {
   position: relative;
-  background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 50%, #0369A1 100%);
+  background: linear-gradient(135deg, #0B0B12 0%, #12121A 40%, #0D0D15 70%, #0A0A10 100%);
   border-radius: var(--r-xl);
-  padding: var(--sp-10) var(--sp-10);
+  padding: var(--sp-12) var(--sp-12);
   overflow: hidden;
-  color: white;
-  box-shadow: var(--sh-primary);
+  border: 1px solid var(--border-gold);
+  box-shadow: var(--sh-card), var(--sh-gold);
+  margin-bottom: var(--sp-8);
 }
+
+/* Marble texture: subtle radial gradients */
+.hero-marble {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 80% 20%, rgba(201,168,76,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 60% at 20% 80%, rgba(201,168,76,0.03) 0%, transparent 55%),
+    repeating-linear-gradient(
+      105deg,
+      transparent,
+      transparent 38px,
+      rgba(255,255,255,0.008) 38px,
+      rgba(255,255,255,0.008) 39px
+    );
+  pointer-events: none;
+}
+
+/* Decorative rings */
+.hero-rings {
+  position: absolute;
+  right: -80px;
+  top: -80px;
+  pointer-events: none;
+}
+
+.ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 168, 76, 0.1);
+}
+.r1 { width: 220px; height: 220px; top: 40px;  right: 40px; }
+.r2 { width: 340px; height: 340px; top: -20px; right: -20px; }
+.r3 { width: 460px; height: 460px; top: -80px; right: -80px; border-color: rgba(201,168,76,0.05); }
 
 .hero-content {
   position: relative;
   z-index: 2;
-  max-width: 560px;
+  max-width: 600px;
 }
 
-.hero-badge {
-  background: rgba(255, 255, 255, 0.2);
-  color: white;
-  border-radius: var(--r-full);
-  margin-bottom: var(--sp-3);
-  display: inline-flex;
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+
+.eyebrow-line {
+  flex: 0 0 24px;
+  height: 1px;
+  background: var(--gold-deep);
+  opacity: 0.6;
 }
 
 .hero-title {
-  font-size: 36px;
-  font-weight: 800;
+  font-family: var(--font-serif);
+  font-size: 42px;
+  font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -0.03em;
-  margin-bottom: var(--sp-2);
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: var(--sp-3);
 }
 
-.accent {
-  opacity: 0.85;
-}
-
-.hero-sub {
-  font-size: 14px;
-  opacity: 0.75;
+.hero-meta {
+  font-size: 13px;
+  color: var(--text-3);
+  letter-spacing: 0.06em;
   margin-bottom: var(--sp-6);
 }
 
@@ -170,185 +221,184 @@ const recentActivity = [
   flex-wrap: wrap;
 }
 
-.hero-actions .btn-primary {
-  background: white;
-  color: var(--c-primary-text);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+/* ── Quick Actions ── */
+.qa-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-5);
 }
 
-.hero-actions .btn-primary:hover {
-  background: #f0f9ff;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+.qa-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-gold));
 }
 
-.hero-actions .btn-ghost {
-  background: rgba(255, 255, 255, 0.15);
-  color: white;
-  border-color: rgba(255, 255, 255, 0.3);
+.qa-line:last-child {
+  background: linear-gradient(90deg, var(--border-gold), transparent);
 }
 
-.hero-actions .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.25);
+.qa-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--text-3);
+  white-space: nowrap;
 }
 
-/* Decorative circles */
-.hero-visual {
-  position: absolute;
-  right: -60px;
-  top: -60px;
-  width: 320px;
-  height: 320px;
-  pointer-events: none;
-}
-
-.hero-circle {
-  position: absolute;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.15);
-}
-
-.c1 { width: 200px; height: 200px; top: 40px; right: 40px; }
-.c2 { width: 300px; height: 300px; top: -10px; right: -10px; }
-.c3 { width: 140px; height: 140px; top: 80px; right: 100px; background: rgba(255,255,255,0.05); }
-
-/* Quick Actions */
-.quick-grid {
+.qa-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--sp-4);
   margin-bottom: var(--sp-8);
 }
 
-.quick-card {
+.qa-card {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
   padding: var(--sp-4) var(--sp-4);
-  background: var(--c-surface);
-  border: 1.5px solid var(--c-border);
-  border-radius: var(--r-lg);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: all 0.2s;
   text-align: left;
+  background: var(--surface-2);
 }
 
-.quick-card:hover {
-  border-color: var(--c-primary);
-  box-shadow: var(--sh-md);
-  transform: translateY(-2px);
+.qa-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sh-card), var(--sh-gold);
 }
 
-.quick-icon {
+.qa-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: var(--r-md);
+  background: rgba(201, 168, 76, 0.08);
+  border: 1px solid var(--border-gold);
+  color: var(--gold);
   flex-shrink: 0;
 }
 
-.quick-label {
+.qa-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.qa-label {
+  font-family: var(--font-serif);
   font-size: 14px;
   font-weight: 600;
-  color: var(--c-text);
-  flex: 1;
+  color: var(--text);
+  line-height: 1;
 }
 
-.quick-arrow {
-  color: var(--c-text-3);
-  flex-shrink: 0;
+.qa-sub {
+  font-size: 11px;
+  color: var(--text-3);
 }
 
-/* Lower grid */
+.qa-arrow { color: var(--gold-deep); flex-shrink: 0; }
+
+/* ── Lower ── */
 .lower-grid {
   display: grid;
-  grid-template-columns: 1fr 1.6fr;
+  grid-template-columns: 280px 1fr;
   gap: var(--sp-6);
 }
 
-/* Stats */
-.stats-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
+.col-title {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: var(--sp-4);
 }
 
-.stat-item {
+/* Stats */
+.stats-list { display: flex; flex-direction: column; gap: var(--sp-3); }
+
+.stat-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: var(--sp-4) var(--sp-5);
+  background: var(--surface-2);
 }
 
-.stat-value {
-  font-size: 28px;
-  font-weight: 800;
-  color: var(--c-text);
+.stat-val {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--gold);
   line-height: 1;
   letter-spacing: -0.02em;
 }
 
 .stat-label {
-  font-size: 13px;
-  color: var(--c-text-3);
-  margin-top: 2px;
-  font-weight: 500;
+  font-size: 12px;
+  color: var(--text-3);
+  margin-top: 3px;
+  letter-spacing: 0.04em;
 }
 
 /* Activity */
-.activity-list {
-  padding: var(--sp-4);
+.activity-card {
+  padding: var(--sp-2);
+  background: var(--surface-2);
 }
 
-.activity-item {
+.act-row {
   display: flex;
   gap: var(--sp-3);
-  padding: var(--sp-3) 0;
-  border-bottom: 1px solid var(--c-border-light);
+  padding: var(--sp-4) var(--sp-3);
+  border-bottom: 1px solid var(--border);
 }
 
-.activity-item:last-child {
-  border-bottom: none;
-}
+.act-row:last-child { border-bottom: none; }
 
-.activity-dot {
-  width: 8px;
-  height: 8px;
+.act-dot {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   margin-top: 5px;
   flex-shrink: 0;
 }
 
-.activity-dot.success { background: var(--c-success); }
-.activity-dot.warning { background: var(--c-warning); }
-.activity-dot.info { background: var(--c-primary); }
+.act-dot.gold    { background: var(--gold); box-shadow: 0 0 6px rgba(201,168,76,0.5); }
+.act-dot.danger  { background: var(--danger-text); }
+.act-dot.success { background: var(--success-text); }
 
-.activity-text {
+.act-text {
   font-size: 13px;
-  color: var(--c-text);
-  font-weight: 500;
+  color: var(--text-2);
   line-height: 1.4;
 }
 
-.activity-time {
-  font-size: 12px;
-  color: var(--c-text-3);
-  margin-top: 2px;
+.act-time {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 3px;
   display: block;
+  letter-spacing: 0.04em;
 }
 
 /* Responsive */
 @media (max-width: 1024px) {
-  .quick-grid { grid-template-columns: repeat(2, 1fr); }
+  .qa-grid { grid-template-columns: repeat(2, 1fr); }
   .lower-grid { grid-template-columns: 1fr; }
-  .hero-title { font-size: 28px; }
-  .hero-card { padding: var(--sp-8) var(--sp-6); }
-  .hero-visual { display: none; }
+  .hero { padding: var(--sp-8) var(--sp-8); }
+  .hero-title { font-size: 32px; }
+  .hero-rings { display: none; }
 }
 
 @media (max-width: 640px) {
-  .quick-grid { grid-template-columns: repeat(2, 1fr); gap: var(--sp-3); }
-  .hero-title { font-size: 24px; }
+  .hero { padding: var(--sp-6) var(--sp-5); }
+  .hero-title { font-size: 26px; }
+  .qa-grid { gap: var(--sp-3); }
 }
 </style>
