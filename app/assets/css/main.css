@@ -1,20 +1,296 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* ─── Root Design Tokens ─────────────────── */
+:root {
+  /* Gold scale */
+  --gold:          #C9A84C;
+  --gold-light:    #E8C97A;
+  --gold-pale:     #F5E6B4;
+  --gold-deep:     #A07830;
+  --gold-darker:   #7A5010;
+  --gold-gradient: linear-gradient(135deg, #7A5010 0%, #C9A84C 35%, #F0D888 50%, #C9A84C 65%, #7A5010 100%);
+  --gold-glow:     0 4px 24px rgba(201, 168, 76, 0.22);
+  --gold-glow-lg:  0 8px 48px rgba(201, 168, 76, 0.30);
+
+  /* Surfaces (darkest → lightest) */
+  --bg:        #05050A;
+  --surface:   #0A0A10;
+  --surface-2: #101018;
+  --surface-3: #16161E;
+  --surface-4: #1C1C26;
+
+  /* Borders */
+  --border:             rgba(255, 255, 255, 0.045);
+  --border-md:          rgba(255, 255, 255, 0.08);
+  --border-gold:        rgba(201, 168, 76, 0.18);
+  --border-gold-bright: rgba(201, 168, 76, 0.44);
+
+  /* Text */
+  --text:   #EDE8DC;
+  --text-2: #9A8A70;
+  --text-3: #5C5248;
+
+  /* Status */
+  --success-bg:   rgba(42, 106, 74, 0.18);
+  --success-text: #6DC99A;
+  --warning-bg:   rgba(201, 168, 76, 0.12);
+  --warning-text: #C9A84C;
+  --danger-bg:    rgba(180, 50, 50, 0.18);
+  --danger-text:  #E87A7A;
+
+  /* Typography */
+  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans:  'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Spacing */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px; --sp-12: 48px;
+
+  /* Radius */
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 20px; --r-full: 9999px;
+
+  /* Shadows */
+  --sh-card:       0 12px 48px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.45);
+  --sh-gold:       0 4px 20px rgba(201, 168, 76, 0.18);
+  --sh-gold-hover: 0 8px 36px rgba(201, 168, 76, 0.32), 0 2px 12px rgba(0, 0, 0, 0.5);
+
+  --navbar-h: 68px;
 }
+
+/* ─── Reset ──────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html {
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.5;
-  -webkit-text-size-adjust: 100%;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
 }
 
-body {
-  min-height: 100vh;
-  color: #1a1a1a;
-  background-color: #ffffff;
+body { min-height: 100vh; }
+button, input, select, textarea { font-family: var(--font-sans); }
+button { cursor: pointer; }
+
+/* ─── Gold Gradient Text ─────────────────── */
+.gold-text {
+  background: var(--gold-gradient);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Buttons ────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: var(--r-md);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  border: none;
+  transition: all 0.22s ease;
+  white-space: nowrap;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.btn:active:not(:disabled) { transform: scale(0.975); }
+.btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+/* Gold CTA */
+.btn-gold {
+  background: var(--gold-gradient);
+  background-size: 200% auto;
+  color: #0A0807;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  box-shadow: var(--sh-gold), 0 2px 8px rgba(0, 0, 0, 0.5);
+  animation: gold-shimmer 5s linear infinite;
+}
+
+.btn-gold:hover:not(:disabled) {
+  box-shadow: var(--sh-gold-hover);
+  transform: translateY(-1px);
+}
+
+@keyframes gold-shimmer {
+  0%   { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+/* Gold outline */
+.btn-outline-gold {
+  background: transparent;
+  color: var(--gold);
+  border: 1px solid var(--border-gold-bright);
+  letter-spacing: 0.09em;
+}
+
+.btn-outline-gold:hover:not(:disabled) {
+  background: rgba(201, 168, 76, 0.08);
+  border-color: var(--gold);
+  box-shadow: var(--sh-gold);
+}
+
+/* Ghost dark */
+.btn-ghost-dark {
+  background: var(--surface-3);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost-dark:hover:not(:disabled) {
+  background: var(--surface-4);
+  color: var(--text);
+  border-color: var(--border-gold);
+}
+
+.btn-sm { padding: 8px 16px; font-size: 11px; border-radius: var(--r-sm); }
+.btn-lg { padding: 14px 28px; font-size: 13px; border-radius: var(--r-lg); }
+.btn-block { width: 100%; justify-content: center; }
+
+/* ─── Luxury Card ────────────────────────── */
+.card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border-gold);
+  box-shadow: var(--sh-card);
+  overflow: hidden;
+}
+
+/* Card with gradient border via pseudo-element */
+.card-gold {
+  position: relative;
+  background: var(--surface-2);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-card);
+  overflow: hidden;
+}
+
+.card-gold::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-lg);
+  padding: 1px;
+  background: linear-gradient(135deg,
+    rgba(201, 168, 76, 0.65) 0%,
+    rgba(201, 168, 76, 0.12) 45%,
+    rgba(201, 168, 76, 0.65) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ─── Badge ──────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--r-full);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.badge-gold    { background: rgba(201,168,76,0.12); color: var(--gold-light); border: 1px solid rgba(201,168,76,0.25); }
+.badge-success { background: var(--success-bg);    color: var(--success-text); }
+.badge-warning { background: var(--warning-bg);    color: var(--warning-text); }
+.badge-danger  { background: var(--danger-bg);     color: var(--danger-text); }
+
+/* ─── Form Elements ──────────────────────── */
+.form-group { display: flex; flex-direction: column; gap: 8px; }
+
+.form-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-2);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--surface-3);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--r-md);
+  font-size: 14px;
+  color: var(--text);
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  outline: none;
+  appearance: none;
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.1);
+  background: var(--surface-4);
+}
+
+.form-input::placeholder, .form-textarea::placeholder { color: var(--text-3); }
+
+.form-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M5 6L0 0h10z' fill='%23C9A84C' opacity='.6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+.form-textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+
+/* ─── Gold Divider ───────────────────────── */
+.gold-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-gold-bright), transparent);
+  margin: var(--sp-4) 0;
+  flex-shrink: 0;
+}
+
+/* ─── Section ────────────────────────────── */
+.module-section {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: var(--sp-8) var(--sp-6);
+}
+
+.section-header { margin-bottom: var(--sp-6); }
+
+.section-title {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.section-subtitle {
+  font-size: 12px;
+  color: var(--text-3);
+  margin-top: 5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ─── Scrollbar ──────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border-gold); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gold-deep); }
+
+/* ─── Responsive ─────────────────────────── */
+@media (max-width: 640px) {
+  .module-section { padding: var(--sp-5) var(--sp-4); }
+  .section-title { font-size: 22px; }
 }
